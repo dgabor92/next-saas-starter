@@ -57,13 +57,24 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
+enum SubscriptionStatus {
+  incomplete
+  incomplete_expired
+  trialing
+  active
+  past_due
+  canceled
+  unpaid
+  paused
+}
+
 model Subscription {
-  id                     String    @id @default(cuid())
-  userId                 String    @unique
-  stripeCustomerId       String?   @unique
-  stripeSubscriptionId   String?   @unique
+  id                     String             @id @default(cuid())
+  userId                 String             @unique
+  stripeCustomerId       String?            @unique
+  stripeSubscriptionId   String?            @unique
   stripePriceId          String?
-  status                 String    @default("inactive")
+  status                 SubscriptionStatus @default(incomplete)
   currentPeriodEnd       DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -73,7 +84,7 @@ model Plan {
   id               String   @id @default(cuid())
   name             String
   description      String?
-  price            Float
+  price            Int
   currency         String   @default("usd")
   interval         String   @default("month")
   stripeProductId  String?

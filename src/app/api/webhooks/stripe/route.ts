@@ -2,13 +2,28 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { prisma } from '@/lib/prisma'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2026-06-24.dahlia',
-})
+const getStripe = () =>
+  new Stripe(process.env.STRIPE_SECRET_KEY!, {
+    apiVersion: '2026-06-24.dahlia',
+  })
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!
 
+/**
+ * POST /api/webhooks/stripe
+ *
+ * Handle Stripe webhook events for subscription management.
+ *
+ * Listens to:
+ * - checkout.session.completed – Create subscription after successful checkout
+ * - customer.subscription.updated – Update subscription details (plan change, renewal)
+ * - customer.subscription.deleted – Mark subscription as canceled
+ *
+ * @security Verifies Stripe signature using STRIPE_WEBHOOK_SECRET
+ * @returns JSON response with { received: true } on success
+ */
 export async function POST(req: NextRequest) {
+  const stripe = getStripe()
   const body = await req.text()
   const sig = req.headers.get('stripe-signature')
 
@@ -29,12 +44,12 @@ export async function POST(req: NextRequest) {
     switch (event.type) {
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session
-        await handleCheckoutSessionCompleted(session)
+        await handleCheckoutSessionCompleted(stripe, session)
         break
       }
       case 'customer.subscription.updated': {
         const subscription = event.data.object as Stripe.Subscription
-        await handleSubscriptionUpdated(subscription)
+        await handleSubscriptionUpdated(stripe, subscription)
         break
       }
       case 'customer.subscription.deleted': {
@@ -42,6 +57,8 @@ export async function POST(req: NextRequest) {
         await handleSubscriptionDeleted(subscription)
         break
       }
+      default:
+        console.log(`Unhandled Stripe event: ${event.type}`)
     }
   } catch (err) {
     console.error(`Error handling webhook ${event.type}:`, err)
@@ -51,7 +68,10 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ received: true })
 }
 
-async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
+async function handleCheckoutSessionCompleted(
+  stripe: Stripe,
+  session: Stripe.Checkout.Session,
+) {
   if (session.mode !== 'subscription') return
 
   const customerId = session.customer as string
@@ -86,7 +106,7 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
   })
 }
 
-async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
+async function handleSubscriptionUpdated(stripe: Stripe, subscription: Stripe.Subscription) {
   const latestInvoiceId =
     typeof subscription.latest_invoice === 'string'
       ? subscription.latest_invoice
