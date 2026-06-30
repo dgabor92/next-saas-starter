@@ -1,0 +1,381 @@
+openapi: 3.0.0
+info:
+  title: Next.js SaaS Starter API
+  description: REST API for SaaS subscription management with Stripe integration
+  version: 1.0.0
+  contact:
+    name: Support
+    email: support@yourdomain.com
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: https://yourdomain.com
+    description: Production server
+
+paths:
+  /api/auth/signin:
+    post:
+      tags:
+        - Authentication
+      summary: Sign in user
+      description: Authenticate user with email/password or OAuth provider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+                password:
+                  type: string
+                  format: password
+                  example: password123
+      responses:
+        '200':
+          description: Successfully signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  session:
+                    type: object
+                    description: NextAuth session token
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/signup:
+    post:
+      tags:
+        - Authentication
+      summary: Register new user
+      description: Create a new user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+                - name
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+                password:
+                  type: string
+                  format: password
+                  example: password123
+                name:
+                  type: string
+                  example: John Doe
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid input or email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/session:
+    get:
+      tags:
+        - Authentication
+      summary: Get current session
+      description: Retrieve the current user's session information
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Current session
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  expires:
+                    type: string
+                    format: date-time
+                    example: '2025-06-30T10:00:00Z'
+        '401':
+          description: No active session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/billing/subscription:
+    get:
+      tags:
+        - Billing
+      summary: Get user subscription
+      description: Retrieve the current user's subscription details
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Subscription details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subscription:
+                    $ref: '#/components/schemas/Subscription'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: No active subscription
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/billing/checkout:
+    post:
+      tags:
+        - Billing
+      summary: Create checkout session
+      description: Create a Stripe checkout session for subscription purchase
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - priceId
+              properties:
+                priceId:
+                  type: string
+                  example: price_pro_123
+      responses:
+        '200':
+          description: Checkout session created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sessionUrl:
+                    type: string
+                    format: uri
+                    example: 'https://checkout.stripe.com/session/...'
+        '400':
+          description: Invalid price ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/billing/cancel-subscription:
+    post:
+      tags:
+        - Billing
+      summary: Cancel subscription
+      description: Cancel the current user's subscription
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Subscription canceled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subscription:
+                    $ref: '#/components/schemas/Subscription'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: No active subscription
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/webhooks/stripe:
+    post:
+      tags:
+        - Webhooks
+      summary: Stripe webhook
+      description: Handle Stripe events (checkout, subscription updates, cancellations)
+      parameters:
+        - name: Stripe-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Stripe webhook signature for verification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - checkout.session.completed
+                    - customer.subscription.updated
+                    - customer.subscription.deleted
+                  example: checkout.session.completed
+                data:
+                  type: object
+                  description: Stripe event data
+      responses:
+        '200':
+          description: Webhook processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received:
+                    type: boolean
+                    example: true
+        '400':
+          description: Invalid signature or webhook error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          example: user_123
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        name:
+          type: string
+          example: John Doe
+        image:
+          type: string
+          format: uri
+          nullable: true
+          example: null
+
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: string
+          example: sub_123
+        userId:
+          type: string
+          example: user_123
+        stripeCustomerId:
+          type: string
+          example: cus_123
+        stripeSubscriptionId:
+          type: string
+          example: sub_stripe_123
+        stripePriceId:
+          type: string
+          example: price_pro_123
+        status:
+          type: string
+          enum:
+            - active
+            - past_due
+            - unpaid
+            - canceled
+            - incomplete
+          example: active
+        currentPeriodEnd:
+          type: string
+          format: date-time
+          example: '2025-06-30T00:00:00Z'
+        cancelAtPeriodEnd:
+          type: boolean
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: Invalid request
+        details:
+          type: object
+          nullable: true
+          description: Validation error details
+          example:
+            email:
+              - Invalid email format
+
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: __Secure-authjs.session-token
+      description: NextAuth session token stored in HTTP-only cookie
+
+tags:
+  - name: Authentication
+    description: User authentication endpoints
+  - name: Billing
+    description: Subscription and billing endpoints
+  - name: Webhooks
+    description: Webhook endpoints for external services

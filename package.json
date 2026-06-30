@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "pretest": "node -e \"const v=parseInt(process.versions.node);if(v<20){console.error('\\x1b[31mNode 20+ required (got '+process.versions.node+'). Run: nvm use 20\\x1b[0m');process.exit(1)}\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

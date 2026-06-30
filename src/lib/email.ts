@@ -1,12 +1,12 @@
 import { Resend } from 'resend'
 
-const resend = new Resend(process.env.RESEND_API_KEY!)
+const getResend = () => new Resend(process.env.RESEND_API_KEY!)
 
 const FROM = process.env.EMAIL_FROM ?? 'noreply@yourdomain.com'
 const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? 'SaaS App'
 
 export async function sendMagicLink(to: string, url: string) {
-  return resend.emails.send({
+  return getResend().emails.send({
     from: FROM,
     to,
     subject: `Sign in to ${APP_NAME}`,
@@ -19,7 +19,7 @@ export async function sendMagicLink(to: string, url: string) {
 }
 
 export async function sendWelcome(to: string, name?: string | null) {
-  return resend.emails.send({
+  return getResend().emails.send({
     from: FROM,
     to,
     subject: `Welcome to ${APP_NAME}`,
@@ -43,7 +43,7 @@ export async function sendInvoice(
     currency: currency.toUpperCase(),
   }).format(amount / 100)
 
-  return resend.emails.send({
+  return getResend().emails.send({
     from: FROM,
     to,
     subject: `Your ${APP_NAME} invoice`,

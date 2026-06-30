@@ -1,36 +1,223 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next.js SaaS Starter
 
-## Getting Started
+A production-ready SaaS boilerplate built with Next.js 16, TypeScript, PostgreSQL, Prisma, and NextAuth. Includes authentication, billing (Stripe), email notifications (Resend), and a responsive UI with TailwindCSS and shadcn/ui.
 
-First, run the development server:
+## Features
+
+- **Authentication** – GitHub OAuth + email/password with NextAuth
+- **Database** – PostgreSQL with Prisma ORM
+- **Billing** – Stripe integration for subscriptions and webhooks
+- **Email** – Resend for transactional emails
+- **UI** – shadcn/ui components, TailwindCSS, responsive design
+- **State Management** – Zustand for client-side state
+- **Forms** – React Hook Form + Zod validation
+- **Monitoring** – Sentry error tracking
+- **Testing** – Playwright E2E, Vitest unit tests
+- **Type Safety** – Full TypeScript coverage
+
+## Prerequisites
+
+- Node.js 20+
+- PostgreSQL 14+ (local or cloud)
+- pnpm, npm, or yarn
+
+## Quick Start
+
+### 1. Clone & Install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repository-url>
+cd next-saas-starter
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Database Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a PostgreSQL database and configure the connection:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# Create database (if using local PostgreSQL)
+createdb saas_starter
 
-## Learn More
+# Set DATABASE_URL in .env
+echo 'DATABASE_URL="postgresql://user:password@localhost:5432/saas_starter"' >> .env
 
-To learn more about Next.js, take a look at the following resources:
+# Run migrations
+pnpm exec prisma migrate dev --name init
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 3. Environment Variables
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Copy `.env.example` to `.env` and fill in your values:
 
-## Deploy on Vercel
+```bash
+cp .env.example .env
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Required environment variables:
+- **DATABASE_URL** – PostgreSQL connection string
+- **NEXTAUTH_SECRET** – Generate with: `openssl rand -base64 32`
+- **NEXTAUTH_URL** – http://localhost:3000 (dev), your domain (prod)
+- **GITHUB_ID, GITHUB_SECRET** – From GitHub OAuth app settings
+- **RESEND_API_KEY** – From Resend dashboard
+- **EMAIL_FROM** – Your email address (e.g., noreply@yourdomain.com)
+- **STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET** – From Stripe dashboard
+- **NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY** – Public key for Stripe.js
+- **SENTRY_DSN** – (Optional) From Sentry dashboard
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 4. Run Development Server
+
+```bash
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Project Structure
+
+```
+src/
+├── app/                    # Next.js app directory
+│   ├── (auth)/            # Auth pages (login, signup)
+│   ├── (dashboard)/       # Protected dashboard pages
+│   ├── (marketing)/       # Public marketing pages
+│   ├── api/               # API routes
+│   │   ├── auth/          # NextAuth configuration
+│   │   └── webhooks/      # Stripe webhooks
+│   └── layout.tsx         # Root layout
+├── components/            # React components
+│   └── ui/               # shadcn/ui components
+├── lib/                  # Utilities & configuration
+│   ├── auth.ts          # Authentication helpers
+│   ├── auth.config.ts   # NextAuth configuration
+│   ├── email.ts         # Email sending (Resend)
+│   └── prisma.ts        # Prisma client
+├── store/               # Zustand stores
+├── middleware.ts        # NextAuth middleware
+└── prisma/
+    └── schema.prisma    # Database schema
+```
+
+## Environment Variables Reference
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `NEXTAUTH_SECRET` | Yes | Secret for NextAuth JWT signing |
+| `NEXTAUTH_URL` | Yes | Application URL (http://localhost:3000 for dev) |
+| `GITHUB_ID` | No | GitHub OAuth client ID |
+| `GITHUB_SECRET` | No | GitHub OAuth client secret |
+| `RESEND_API_KEY` | No | Resend API key for emails |
+| `EMAIL_FROM` | No | Default sender email address |
+| `STRIPE_SECRET_KEY` | No | Stripe secret API key |
+| `STRIPE_WEBHOOK_SECRET` | No | Stripe webhook signing secret |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | No | Stripe publishable key (client-side) |
+| `SENTRY_DSN` | No | Sentry error tracking DSN |
+| `NEXT_PUBLIC_APP_NAME` | No | Application name in UI |
+
+## Development
+
+### Database Migrations
+
+After schema changes, create and run migrations:
+
+```bash
+pnpm exec prisma migrate dev --name <migration-name>
+```
+
+### Database Studio
+
+Inspect your database with Prisma Studio:
+
+```bash
+pnpm exec prisma studio
+```
+
+Opens at http://localhost:5555
+
+### Linting
+
+```bash
+pnpm lint
+```
+
+### Building
+
+```bash
+pnpm build
+```
+
+### Production Server
+
+```bash
+pnpm start
+```
+
+## Authentication
+
+This app uses [NextAuth](https://next-auth.js.org/) v5 with support for:
+
+- **GitHub OAuth** – Configure in NextAuth config
+- **Email/Password** – Requires custom provider setup
+- **Middleware** – Protects dashboard routes via `src/middleware.ts`
+
+Session data is stored in the database using Prisma adapter.
+
+## Billing & Payments
+
+[Stripe](https://stripe.com/) integration includes:
+
+- Subscription management
+- Webhook handling at `/api/webhooks/stripe`
+- Webhook secret validation
+
+To test locally, use [Stripe CLI](https://stripe.com/docs/stripe-cli):
+
+```bash
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
+
+## Email Notifications
+
+Transactional emails are sent via [Resend](https://resend.com/). Configure templates in `src/lib/email.ts`.
+
+## API Routes
+
+All API routes are located in `src/app/api/`. See [API Documentation](./docs/API.md) for endpoint details.
+
+## Deployment
+
+### Vercel
+
+The easiest deployment option:
+
+1. Push your repository to GitHub
+2. Import project in Vercel dashboard
+3. Add environment variables
+4. Vercel auto-detects Next.js and deploys
+
+### Docker
+
+A `Dockerfile` is included:
+
+```bash
+docker build -t saas-starter .
+docker run -p 3000:3000 saas-starter
+```
+
+### Manual (VPS/Cloud)
+
+1. Push code to your server
+2. Install dependencies: `pnpm install`
+3. Build: `pnpm build`
+4. Run: `pnpm start`
+5. Use a process manager (PM2, systemd) to keep it running
+6. Configure a reverse proxy (Nginx, Apache) in front
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on reporting issues, making pull requests, and development setup.
+
+## License
+
+This project is licensed under the MIT License – see the LICENSE file for details.
