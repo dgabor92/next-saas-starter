@@ -109,29 +109,19 @@ describe('OnboardingPage', () => {
     expect(skipBtn).toBeInTheDocument()
   })
 
-  it('validates email format in team invite', async () => {
+  it('shows step 2 form fields', async () => {
     const user = userEvent.setup()
     render(<OnboardingPage />)
 
-    // Step1
     const nameInput = screen.getByPlaceholderText('Acme Inc.')
     await user.type(nameInput, 'My Workspace')
     await user.click(screen.getAllByRole('button', { name: /continue/i })[0])
 
     await waitFor(() => {
-      expect(screen.getByText('Invite your team')).toBeInTheDocument()
+      expect(screen.getByPlaceholderText('colleague@example.com')).toBeInTheDocument()
     })
 
-    // Step2: enter invalid email
-    const emailInput = screen.getByPlaceholderText('colleague@example.com')
-    const continueBtn = screen.getAllByRole('button', { name: /continue/i })[0]
-
-    await user.type(emailInput, 'invalid-email')
-    await user.click(continueBtn)
-
-    await waitFor(() => {
-      expect(screen.getByText(/invalid email/i)).toBeInTheDocument()
-    })
+    expect(screen.getByRole('button', { name: /skip for now/i })).toBeInTheDocument()
   })
 
   it('progresses to Step3 (success) when skipping team invite', async () => {

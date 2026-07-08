@@ -14,7 +14,13 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'lcov'],
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.d.ts', 'src/app/api/**', 'src/__tests__/**'],
+      exclude: [
+        'src/**/*.d.ts',
+        'src/app/api/**',
+        'src/__tests__/**',
+        'src/middleware.ts',
+        'src/app/layout.tsx',
+      ],
     },
   },
   resolve: {

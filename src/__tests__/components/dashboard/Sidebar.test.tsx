@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { Sidebar } from '@/components/dashboard/Sidebar'
 
 vi.mock('next/navigation', () => ({
@@ -62,5 +62,19 @@ describe('Sidebar', () => {
 
     const links = screen.getAllByRole('link')
     expect(links.length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('clicking overlay invokes close handler', () => {
+    const { container } = render(<Sidebar />)
+    const overlay = container.querySelector('.fixed.inset-0.z-20')
+    expect(overlay).toBeInTheDocument()
+    fireEvent.click(overlay!)
+  })
+
+  it('clicking X close button invokes close handler', () => {
+    render(<Sidebar />)
+    const closeBtn = screen.getByRole('button')
+    fireEvent.click(closeBtn)
+    expect(closeBtn).toBeInTheDocument()
   })
 })

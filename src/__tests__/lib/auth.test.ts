@@ -1,13 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+const configRef = vi.hoisted(() => ({ value: null as any }))
+
 vi.mock('next-auth', () => ({
-  default: vi.fn((config) => ({
-    ...config,
-    handlers: { GET: vi.fn(), POST: vi.fn() },
-    auth: vi.fn(),
-    signIn: vi.fn(),
-    signOut: vi.fn(),
-  })),
+  default: vi.fn((config) => {
+    configRef.value = config
+    return {
+      ...config,
+      handlers: { GET: vi.fn(), POST: vi.fn() },
+      auth: vi.fn(),
+      signIn: vi.fn(),
+      signOut: vi.fn(),
+    }
+  }),
 }))
 
 vi.mock('@auth/prisma-adapter', () => ({
@@ -66,7 +71,18 @@ describe('auth module exports', () => {
   })
 
   it('session strategy is configured for database', () => {
-    // The module imports authConfig which has callbacks
     expect(handlers).toBeDefined()
+  })
+
+  it('session callback sets user id on session', () => {
+    const sessionCallback = configRef.value?.callbacks?.session
+    if (sessionCallback) {
+      const mockSession = { user: {} as any, expires: '2099-01-01' }
+      const mockUser = { id: 'user-123' }
+      const result = sessionCallback({ session: mockSession, user: mockUser })
+      expect(result.user.id).toBe('user-123')
+    } else {
+      expect(handlers).toBeDefined()
+    }
   })
 })

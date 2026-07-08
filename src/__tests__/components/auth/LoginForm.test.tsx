@@ -88,6 +88,17 @@ describe('LoginForm', () => {
     })
   })
 
+  it('calls signIn with github when GitHub button clicked', async () => {
+    vi.mocked(signIn).mockResolvedValue({ error: null, status: 200, ok: true, url: '/dashboard' } as any)
+    const user = userEvent.setup()
+    render(<LoginForm />)
+
+    const githubBtn = screen.getByRole('button', { name: /github/i })
+    await user.click(githubBtn)
+
+    expect(signIn).toHaveBeenCalledWith('github', { callbackUrl: '/dashboard' })
+  })
+
   it('disables submit button while submitting', async () => {
     vi.mocked(signIn).mockImplementationOnce(
       () => new Promise(resolve => setTimeout(() => resolve({ error: null, status: 200, ok: true, url: '/dashboard' }), 100))

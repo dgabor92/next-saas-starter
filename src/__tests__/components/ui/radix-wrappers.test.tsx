@@ -73,6 +73,7 @@ vi.mock('@/lib/utils', () => ({
 import {
   Dialog,
   DialogTrigger,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogFooter,
@@ -83,6 +84,7 @@ import {
 import {
   Sheet,
   SheetTrigger,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetFooter,
@@ -162,6 +164,16 @@ describe('Dialog Wrapper', () => {
 
     expect(screen.getByText('Footer content')).toBeInTheDocument()
   })
+
+  it('renders DialogClose', () => {
+    render(
+      <Dialog>
+        <DialogClose>Close</DialogClose>
+      </Dialog>
+    )
+
+    expect(screen.getByTestId('dialog-close')).toBeInTheDocument()
+  })
 })
 
 describe('Sheet Wrapper', () => {
@@ -172,7 +184,7 @@ describe('Sheet Wrapper', () => {
       </Sheet>
     )
 
-    expect(screen.getByTestId('sheet')).toBeInTheDocument()
+    expect(screen.getByText('Sheet content')).toBeInTheDocument()
   })
 
   it('renders SheetTrigger', () => {
@@ -229,6 +241,16 @@ describe('Sheet Wrapper', () => {
 
     expect(screen.getByText('Sheet Title')).toBeInTheDocument()
     expect(screen.getByText('Sheet description')).toBeInTheDocument()
+  })
+
+  it('renders SheetClose', () => {
+    render(
+      <Sheet>
+        <SheetClose>Close Sheet</SheetClose>
+      </Sheet>
+    )
+
+    expect(screen.getByTestId('dialog-close')).toBeInTheDocument()
   })
 })
 
