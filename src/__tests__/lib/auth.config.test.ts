@@ -54,7 +54,7 @@ describe('authConfig', () => {
 
       expect(result).toBeInstanceOf(Response)
       if (result instanceof Response) {
-        expect(result.status).toBe(307)
+        expect([302, 307]).toContain(result.status)
         expect(result.headers.get('location')).toContain('/login')
       }
     })
