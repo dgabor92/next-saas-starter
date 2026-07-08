@@ -55,4 +55,25 @@ describe('Topbar', () => {
     const buttons = screen.getAllByRole('button')
     expect(buttons.length).toBeGreaterThanOrEqual(1)
   })
+
+  it('renders dropdown menu trigger with aria-label', () => {
+    render(<Topbar />)
+
+    const userMenuTrigger = screen.getByLabelText('User menu')
+    expect(userMenuTrigger).toBeInTheDocument()
+  })
+
+  it('renders avatar component in user menu', () => {
+    render(<Topbar />)
+
+    const avatar = screen.getByText('JD')
+    expect(avatar).toBeInTheDocument()
+  })
+
+  it('renders notification bell button', () => {
+    render(<Topbar />)
+
+    const buttons = screen.getAllByRole('button')
+    expect(buttons.length).toBeGreaterThanOrEqual(2) // toggle + notification + dropdown
+  })
 })

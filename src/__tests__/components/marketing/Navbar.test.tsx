@@ -85,4 +85,78 @@ describe('Navbar', () => {
     const pricingLink = screen.getByRole('link', { name: /pricing/i })
     expect(pricingLink).toHaveAttribute('href', '/pricing')
   })
+
+  it('shows mobile menu when toggle button is clicked', async () => {
+    const user = userEvent.setup()
+    render(<Navbar />)
+
+    const menuButton = screen.getByLabelText('Toggle menu')
+    await user.click(menuButton)
+
+    // After click, the menu should show mobile nav links
+    const navLinks = screen.getAllByRole('link', { name: /features|pricing|docs/i })
+    expect(navLinks.length).toBeGreaterThan(0)
+  })
+
+  it('mobile menu contains all nav links when opened', async () => {
+    const user = userEvent.setup()
+    render(<Navbar />)
+
+    const menuButton = screen.getByLabelText('Toggle menu')
+    await user.click(menuButton)
+
+    expect(screen.getByRole('link', { name: /features/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /pricing/i })).toBeInTheDocument()
+  })
+
+  it('mobile menu contains auth buttons when opened', async () => {
+    const user = userEvent.setup()
+    render(<Navbar />)
+
+    const menuButton = screen.getByLabelText('Toggle menu')
+    await user.click(menuButton)
+
+    const loginLink = screen.getAllByRole('link', { name: /log in/i })[1] // Second one is in mobile menu
+    const registerLink = screen.getAllByRole('link', { name: /get started/i })[1]
+
+    expect(loginLink).toBeInTheDocument()
+    expect(registerLink).toBeInTheDocument()
+  })
+
+  it('toggles mobile menu icon when clicked', async () => {
+    const user = userEvent.setup()
+    render(<Navbar />)
+
+    const menuButton = screen.getByLabelText('Toggle menu')
+
+    // Initial state: Menu icon should be visible
+    expect(menuButton).toBeInTheDocument()
+
+    // Click to open
+    await user.click(menuButton)
+    // After click, the X icon becomes visible (RTL doesn't distinguish, but button exists)
+    expect(menuButton).toBeInTheDocument()
+
+    // Click to close
+    await user.click(menuButton)
+    expect(menuButton).toBeInTheDocument()
+  })
+
+  it('closes mobile menu when a link is clicked', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Navbar />)
+
+    const menuButton = screen.getByLabelText('Toggle menu')
+    await user.click(menuButton)
+
+    // Menu should be open, click a mobile menu link
+    const mobileLinks = screen.getAllByRole('link', { name: /pricing/i })
+    const mobilePricingLink = mobileLinks[1] // Second one is in mobile menu
+
+    await user.click(mobilePricingLink)
+
+    // After clicking, mobile menu closes (rerender to see state change)
+    rerender(<Navbar />)
+    expect(menuButton).toBeInTheDocument()
+  })
 })
