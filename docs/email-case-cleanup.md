@@ -54,6 +54,11 @@ WHERE u."email" <> lower(btrim(u."email"))
 
 ## 3. Duplicates (`copies > 1`)
 
+> **Warning: deleting a `User` row cascades.** Its `Account`, `Session` and `Subscription` rows are
+> deleted with it: the linked GitHub login and the record of the subscription are gone, while
+> Stripe keeps billing. Move what you need to the row you keep first. As long as the other row
+> exists, its sessions stay valid until they expire.
+
 Decide per address; there is no safe automatic rule. Keep the row that holds the subscription
 and the data the person actually uses. Linked GitHub accounts can be moved to it by updating
 `Account."userId"`. Moving a `Subscription` needs a check in Stripe as well, because an active
