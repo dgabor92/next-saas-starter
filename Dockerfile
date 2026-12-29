@@ -3,8 +3,10 @@ FROM node:20-alpine AS base
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json package-lock.json prisma.config.ts ./
+COPY prisma ./prisma
+# Generated here because the dev compose target stops at this stage
+RUN npm ci && npx prisma generate
 
 FROM base AS builder
 WORKDIR /app
