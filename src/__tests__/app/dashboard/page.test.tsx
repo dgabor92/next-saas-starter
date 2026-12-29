@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+import type { ComponentProps } from 'react'
 import { render, screen } from '@testing-library/react'
 
 vi.mock('@/lib/prisma', () => ({
@@ -16,22 +17,22 @@ vi.mock('lucide-react', () => ({
 }))
 
 vi.mock('@/components/ui/card', () => ({
-  Card: ({ children, className }: any) => (
+  Card: ({ children, className }: ComponentProps<'div'>) => (
     <div data-slot="card" className={className}>
       {children}
     </div>
   ),
-  CardHeader: ({ children, className }: any) => (
+  CardHeader: ({ children, className }: ComponentProps<'div'>) => (
     <div data-slot="card-header" className={className}>
       {children}
     </div>
   ),
-  CardTitle: ({ children, className }: any) => (
+  CardTitle: ({ children, className }: ComponentProps<'div'>) => (
     <div data-slot="card-title" className={className}>
       {children}
     </div>
   ),
-  CardContent: ({ children, className }: any) => (
+  CardContent: ({ children, className }: ComponentProps<'div'>) => (
     <div data-slot="card-content" className={className}>
       {children}
     </div>
@@ -39,16 +40,16 @@ vi.mock('@/components/ui/card', () => ({
 }))
 
 vi.mock('@/components/ui/table', () => ({
-  Table: ({ children }: any) => <table data-slot="table">{children}</table>,
-  TableHeader: ({ children }: any) => <thead data-slot="table-header">{children}</thead>,
-  TableBody: ({ children }: any) => <tbody data-slot="table-body">{children}</tbody>,
-  TableHead: ({ children }: any) => <th data-slot="table-head">{children}</th>,
-  TableRow: ({ children }: any) => <tr data-slot="table-row">{children}</tr>,
-  TableCell: ({ children }: any) => <td data-slot="table-cell">{children}</td>,
+  Table: ({ children }: ComponentProps<'table'>) => <table data-slot="table">{children}</table>,
+  TableHeader: ({ children }: ComponentProps<'thead'>) => <thead data-slot="table-header">{children}</thead>,
+  TableBody: ({ children }: ComponentProps<'tbody'>) => <tbody data-slot="table-body">{children}</tbody>,
+  TableHead: ({ children }: ComponentProps<'th'>) => <th data-slot="table-head">{children}</th>,
+  TableRow: ({ children }: ComponentProps<'tr'>) => <tr data-slot="table-row">{children}</tr>,
+  TableCell: ({ children }: ComponentProps<'td'>) => <td data-slot="table-cell">{children}</td>,
 }))
 
 vi.mock('@/components/ui/badge', () => ({
-  Badge: ({ children, variant }: any) => (
+  Badge: ({ children, variant }: ComponentProps<'div'> & { variant?: string }) => (
     <div data-slot="badge" data-variant={variant}>
       {children}
     </div>
@@ -56,8 +57,8 @@ vi.mock('@/components/ui/badge', () => ({
 }))
 
 vi.mock('@/components/ui/avatar', () => ({
-  Avatar: ({ children }: any) => <div data-slot="avatar">{children}</div>,
-  AvatarFallback: ({ children }: any) => (
+  Avatar: ({ children }: ComponentProps<'div'>) => <div data-slot="avatar">{children}</div>,
+  AvatarFallback: ({ children }: ComponentProps<'div'>) => (
     <div data-slot="avatar-fallback">{children}</div>
   ),
 }))

@@ -1,13 +1,24 @@
 import { describe, it, expect, vi } from 'vitest'
+import type { ElementType, ReactNode } from 'react'
 import { render, screen } from '@testing-library/react'
 import { Badge } from '@/components/ui/badge'
 
 vi.mock('@base-ui/react/merge-props', () => ({
-  mergeProps: (base: any, props: any) => ({ ...base, ...props }),
+  mergeProps: (base: object, props: object) => ({ ...base, ...props }),
 }))
 
 vi.mock('@base-ui/react/use-render', () => ({
-  useRender: ({ defaultTagName = 'span', props, render: customRender, state }: any) => {
+  useRender: ({
+    defaultTagName = 'span',
+    props,
+    render: customRender,
+    state,
+  }: {
+    defaultTagName?: ElementType
+    props: Record<string, unknown>
+    render?: (props: Record<string, unknown>) => ReactNode
+    state?: { slot?: string }
+  }) => {
     if (customRender) return customRender(props)
     const Tag = defaultTagName
     return <Tag data-slot={state?.slot} {...props} />
@@ -77,7 +88,7 @@ describe('Badge', () => {
   })
 
   it('renders badge with custom element', () => {
-    const { container } = render(
+    render(
       <Badge>
         <span data-testid="custom-element">Custom</span>
       </Badge>

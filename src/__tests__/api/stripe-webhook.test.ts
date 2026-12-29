@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { NextRequest } from 'next/server'
 
 vi.mock('@/lib/prisma', () => ({
   prisma: {
@@ -29,12 +30,12 @@ describe('POST /api/webhooks/stripe', () => {
   })
 
   it('returns 400 when stripe-signature header is missing', async () => {
-    const mockRequest = new Request('http://localhost:3000/api/webhooks/stripe', {
+    const mockRequest = new NextRequest('http://localhost:3000/api/webhooks/stripe', {
       method: 'POST',
       body: JSON.stringify({}),
     })
 
-    const response = await POST(mockRequest as any)
+    const response = await POST(mockRequest)
     const data = await response.json()
 
     expect(response.status).toBe(400)
@@ -42,7 +43,7 @@ describe('POST /api/webhooks/stripe', () => {
   })
 
   it('returns 400 on invalid request body', async () => {
-    const mockRequest = new Request('http://localhost:3000/api/webhooks/stripe', {
+    const mockRequest = new NextRequest('http://localhost:3000/api/webhooks/stripe', {
       method: 'POST',
       body: 'invalid-json',
       headers: {
@@ -50,7 +51,7 @@ describe('POST /api/webhooks/stripe', () => {
       },
     })
 
-    const response = await POST(mockRequest as any)
+    const response = await POST(mockRequest)
 
     expect(response.status).toBe(400)
   })

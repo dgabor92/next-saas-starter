@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { NextRequest } from 'next/server'
 import { authConfig } from '@/lib/auth.config'
 
 describe('authConfig', () => {
@@ -18,16 +19,15 @@ describe('authConfig', () => {
   describe('authorized callback', () => {
     const authorized = authConfig.callbacks?.authorized
 
-    const createMockRequest = (pathname: string) => ({
-      nextUrl: new URL(`http://localhost:3000${pathname}`),
-    })
+    const createMockRequest = (pathname: string) =>
+      new NextRequest(`http://localhost:3000${pathname}`)
 
     it('allows public routes when not logged in', () => {
       if (!authorized) throw new Error('authorized callback not defined')
 
       const result = authorized({
         auth: null,
-        request: createMockRequest('/') as any,
+        request: createMockRequest('/'),
       })
 
       expect(result).toBe(true)
@@ -38,7 +38,7 @@ describe('authConfig', () => {
 
       const result = authorized({
         auth: null,
-        request: createMockRequest('/pricing') as any,
+        request: createMockRequest('/pricing'),
       })
 
       expect(result).toBe(true)
@@ -49,7 +49,7 @@ describe('authConfig', () => {
 
       const result = authorized({
         auth: null,
-        request: createMockRequest('/dashboard') as any,
+        request: createMockRequest('/dashboard'),
       })
 
       expect(result).toBeInstanceOf(Response)
@@ -64,7 +64,7 @@ describe('authConfig', () => {
 
       const result = authorized({
         auth: null,
-        request: createMockRequest('/onboarding') as any,
+        request: createMockRequest('/onboarding'),
       })
 
       expect(result).toBeInstanceOf(Response)
@@ -74,8 +74,11 @@ describe('authConfig', () => {
       if (!authorized) throw new Error('authorized callback not defined')
 
       const result = authorized({
-        auth: { user: { id: '1', email: 'user@example.com', name: 'User' } },
-        request: createMockRequest('/dashboard') as any,
+        auth: {
+          user: { id: '1', email: 'user@example.com', name: 'User' },
+          expires: '2099-01-01',
+        },
+        request: createMockRequest('/dashboard'),
       })
 
       expect(result).toBe(true)

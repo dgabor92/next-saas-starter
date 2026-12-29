@@ -1,9 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-const configRef = vi.hoisted(() => ({ value: null as any }))
+type CapturedConfig = {
+  callbacks?: {
+    session?: (args: {
+      session: { user: { id?: string }; expires: string }
+      user: { id: string }
+    }) => { user: { id?: string } }
+  }
+}
+
+const configRef = vi.hoisted(() => ({ value: null as CapturedConfig | null }))
 
 vi.mock('next-auth', () => ({
-  default: vi.fn((config) => {
+  default: vi.fn((config: CapturedConfig) => {
     configRef.value = config
     return {
       ...config,
@@ -67,7 +76,7 @@ describe('auth module exports', () => {
   })
 
   it('all required NextAuth exports are defined', () => {
-    expect(handlers && auth && signIn && signOut).toBeTruthy()
+    expect([handlers, auth, signIn, signOut].every(Boolean)).toBe(true)
   })
 
   it('session strategy is configured for database', () => {
@@ -77,7 +86,7 @@ describe('auth module exports', () => {
   it('session callback sets user id on session', () => {
     const sessionCallback = configRef.value?.callbacks?.session
     if (sessionCallback) {
-      const mockSession = { user: {} as any, expires: '2099-01-01' }
+      const mockSession = { user: {}, expires: '2099-01-01' }
       const mockUser = { id: 'user-123' }
       const result = sessionCallback({ session: mockSession, user: mockUser })
       expect(result.user.id).toBe('user-123')

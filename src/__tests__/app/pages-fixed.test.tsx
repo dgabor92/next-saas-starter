@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest'
+import type { ComponentProps } from 'react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 vi.mock('next/link', () => ({
-  default: ({ children, href }: any) => <a href={href}>{children}</a>,
+  default: ({ children, href }: ComponentProps<'a'>) => <a href={href}>{children}</a>,
 }))
 
 vi.mock('lucide-react', () => ({
@@ -11,30 +12,30 @@ vi.mock('lucide-react', () => ({
 }))
 
 vi.mock('@/components/ui/button', () => ({
-  Button: ({ children, onClick, ...props }: any) => (
+  Button: ({ children, onClick, ...props }: ComponentProps<'button'>) => (
     <button {...props} onClick={onClick}>{children}</button>
   ),
 }))
 
 vi.mock('@/components/ui/badge', () => ({
-  Badge: ({ children }: any) => <div>{children}</div>,
+  Badge: ({ children }: ComponentProps<'div'>) => <div>{children}</div>,
 }))
 
 vi.mock('@/components/ui/card', () => ({
-  Card: ({ children }: any) => <div>{children}</div>,
-  CardHeader: ({ children }: any) => <div>{children}</div>,
-  CardTitle: ({ children }: any) => <h3>{children}</h3>,
-  CardDescription: ({ children }: any) => <p>{children}</p>,
-  CardContent: ({ children }: any) => <div>{children}</div>,
-  CardFooter: ({ children }: any) => <div>{children}</div>,
+  Card: ({ children }: ComponentProps<'div'>) => <div>{children}</div>,
+  CardHeader: ({ children }: ComponentProps<'div'>) => <div>{children}</div>,
+  CardTitle: ({ children }: ComponentProps<'h3'>) => <h3>{children}</h3>,
+  CardDescription: ({ children }: ComponentProps<'p'>) => <p>{children}</p>,
+  CardContent: ({ children }: ComponentProps<'div'>) => <div>{children}</div>,
+  CardFooter: ({ children }: ComponentProps<'div'>) => <div>{children}</div>,
 }))
 
 vi.mock('@/components/ui/input', () => ({
-  Input: (props: any) => <input {...props} />,
+  Input: (props: ComponentProps<'input'>) => <input {...props} />,
 }))
 
 vi.mock('@/components/ui/label', () => ({
-  Label: ({ children, htmlFor }: any) => <label htmlFor={htmlFor}>{children}</label>,
+  Label: ({ children, htmlFor }: ComponentProps<'label'>) => <label htmlFor={htmlFor}>{children}</label>,
 }))
 
 vi.mock('@/components/ui/separator', () => ({
@@ -99,7 +100,7 @@ describe('Settings Page', () => {
 })
 
 describe('Error Page', () => {
-  let consoleSpy: any
+  let consoleSpy: MockInstance<typeof console.error>
 
   beforeEach(() => {
     consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})

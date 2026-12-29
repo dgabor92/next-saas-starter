@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { NextRequest } from 'next/server'
 import { POST } from '@/app/api/auth/register/route'
 import { prisma } from '@/lib/prisma'
 
@@ -20,7 +21,7 @@ describe('POST /api/auth/register', () => {
   })
 
   it('creates user on valid input', async () => {
-    const mockRequest = new Request('http://localhost:3000/api/auth/register', {
+    const mockRequest = new NextRequest('http://localhost:3000/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
         name: 'John Doe',
@@ -30,7 +31,7 @@ describe('POST /api/auth/register', () => {
 
     vi.mocked(prisma.user.createMany).mockResolvedValueOnce({ count: 1 })
 
-    const response = await POST(mockRequest as any)
+    const response = await POST(mockRequest)
     const data = await response.json()
 
     expect(response.status).toBe(200)
@@ -42,7 +43,7 @@ describe('POST /api/auth/register', () => {
   })
 
   it('returns 400 on invalid email', async () => {
-    const mockRequest = new Request('http://localhost:3000/api/auth/register', {
+    const mockRequest = new NextRequest('http://localhost:3000/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
         name: 'John Doe',
@@ -50,7 +51,7 @@ describe('POST /api/auth/register', () => {
       }),
     })
 
-    const response = await POST(mockRequest as any)
+    const response = await POST(mockRequest)
     const data = await response.json()
 
     expect(response.status).toBe(400)
@@ -59,14 +60,14 @@ describe('POST /api/auth/register', () => {
   })
 
   it('returns 400 on missing name', async () => {
-    const mockRequest = new Request('http://localhost:3000/api/auth/register', {
+    const mockRequest = new NextRequest('http://localhost:3000/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
         email: 'john@example.com',
       }),
     })
 
-    const response = await POST(mockRequest as any)
+    const response = await POST(mockRequest)
     const data = await response.json()
 
     expect(response.status).toBe(400)
@@ -74,7 +75,7 @@ describe('POST /api/auth/register', () => {
   })
 
   it('returns 400 when name is too short', async () => {
-    const mockRequest = new Request('http://localhost:3000/api/auth/register', {
+    const mockRequest = new NextRequest('http://localhost:3000/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
         name: 'A',
@@ -82,7 +83,7 @@ describe('POST /api/auth/register', () => {
       }),
     })
 
-    const response = await POST(mockRequest as any)
+    const response = await POST(mockRequest)
     const data = await response.json()
 
     expect(response.status).toBe(400)
@@ -90,7 +91,7 @@ describe('POST /api/auth/register', () => {
   })
 
   it('returns 400 when name exceeds max length', async () => {
-    const mockRequest = new Request('http://localhost:3000/api/auth/register', {
+    const mockRequest = new NextRequest('http://localhost:3000/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
         name: 'A'.repeat(101),
@@ -98,7 +99,7 @@ describe('POST /api/auth/register', () => {
       }),
     })
 
-    const response = await POST(mockRequest as any)
+    const response = await POST(mockRequest)
     const data = await response.json()
 
     expect(response.status).toBe(400)
@@ -106,7 +107,7 @@ describe('POST /api/auth/register', () => {
   })
 
   it('answers the same for an existing user', async () => {
-    const mockRequest = new Request('http://localhost:3000/api/auth/register', {
+    const mockRequest = new NextRequest('http://localhost:3000/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
         name: 'Jane Doe',
@@ -116,7 +117,7 @@ describe('POST /api/auth/register', () => {
 
     vi.mocked(prisma.user.createMany).mockResolvedValueOnce({ count: 0 })
 
-    const response = await POST(mockRequest as any)
+    const response = await POST(mockRequest)
     const data = await response.json()
 
     expect(response.status).toBe(200)

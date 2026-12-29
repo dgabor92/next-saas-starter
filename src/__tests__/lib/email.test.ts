@@ -3,9 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 vi.mock('resend', () => {
   class MockResend {
     emails = {
-      send: vi.fn().mockResolvedValue({ id: 'email-123' }),
+      send: vi.fn().mockResolvedValue({ data: { id: 'email-123' }, error: null }),
     }
-    constructor(key: string) {}
   }
   return {
     Resend: MockResend,
@@ -26,13 +25,13 @@ describe('email', () => {
     it('sends magic link email', async () => {
       const result = await sendMagicLink('user@example.com', 'https://example.com/signin/123')
 
-      expect(result).toEqual({ id: 'email-123' })
+      expect(result).toEqual({ data: { id: 'email-123' }, error: null })
     })
 
     it('includes sign-in URL in email', async () => {
       const result = await sendMagicLink('user@example.com', 'https://example.com/signin/abc')
 
-      expect(result?.id).toBe('email-123')
+      expect(result.data?.id).toBe('email-123')
     })
   })
 
@@ -40,19 +39,19 @@ describe('email', () => {
     it('sends welcome email without name', async () => {
       const result = await sendWelcome('user@example.com')
 
-      expect(result?.id).toBe('email-123')
+      expect(result.data?.id).toBe('email-123')
     })
 
     it('sends welcome email with name', async () => {
       const result = await sendWelcome('user@example.com', 'John Doe')
 
-      expect(result?.id).toBe('email-123')
+      expect(result.data?.id).toBe('email-123')
     })
 
     it('handles null name', async () => {
       const result = await sendWelcome('user@example.com', null)
 
-      expect(result?.id).toBe('email-123')
+      expect(result.data?.id).toBe('email-123')
     })
   })
 
@@ -61,14 +60,14 @@ describe('email', () => {
       const periodEnd = new Date('2024-12-31')
       const result = await sendInvoice('user@example.com', 'https://invoice.com/123', 99900, 'USD', periodEnd)
 
-      expect(result?.id).toBe('email-123')
+      expect(result.data?.id).toBe('email-123')
     })
 
     it('formats currency correctly', async () => {
       const periodEnd = new Date('2024-06-30')
       const result = await sendInvoice('user@example.com', 'https://invoice.com/456', 19900, 'EUR', periodEnd)
 
-      expect(result?.id).toBe('email-123')
+      expect(result.data?.id).toBe('email-123')
     })
   })
 })

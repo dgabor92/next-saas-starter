@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
+import type { ComponentProps } from 'react'
 import { render } from '@testing-library/react'
 import { Separator } from '@/components/ui/separator'
 
 vi.mock('@base-ui/react/separator', () => {
-  const React = require('react')
   return {
-    Separator: ({ orientation = 'horizontal', className, ...props }: any) => (
+    Separator: ({ orientation = 'horizontal', className, ...props }: ComponentProps<'div'> & { orientation?: string }) => (
       <div
         data-slot="separator"
         data-orientation={orientation}

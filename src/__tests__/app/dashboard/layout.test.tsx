@@ -33,7 +33,7 @@ describe('DashboardLayout', () => {
 
     try {
       await DashboardLayout({ children: <div /> })
-    } catch (e) {
+    } catch {
       // Expected: redirect throws an error or returns
     }
 
@@ -48,7 +48,7 @@ describe('DashboardLayout', () => {
 
     try {
       await DashboardLayout({ children: <div /> })
-    } catch (e) {
+    } catch {
       // Expected
     }
 
@@ -66,7 +66,7 @@ describe('DashboardLayout', () => {
       children: <div data-testid="main-content">Main Content</div>,
     })
 
-    const { container } = render(result)
+    render(result)
 
     expect(screen.getByTestId('sidebar')).toBeInTheDocument()
     expect(screen.getByTestId('topbar')).toBeInTheDocument()

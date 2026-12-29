@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
+import type { ComponentProps } from 'react'
 import { render, screen } from '@testing-library/react'
 
 vi.mock('next/link', () => ({
-  default: ({ children, href }: any) => <a href={href}>{children}</a>,
+  default: ({ children, href }: ComponentProps<'a'>) => <a href={href}>{children}</a>,
 }))
 
 vi.mock('lucide-react', () => ({
@@ -14,11 +15,11 @@ vi.mock('lucide-react', () => ({
 }))
 
 vi.mock('@/components/ui/button', () => ({
-  Button: ({ children, ...props }: any) => <button {...props}>{children}</button>,
+  Button: ({ children, ...props }: ComponentProps<'button'>) => <button {...props}>{children}</button>,
 }))
 
 vi.mock('@/components/ui/badge', () => ({
-  Badge: ({ children, variant }: any) => (
+  Badge: ({ children, variant }: ComponentProps<'div'> & { variant?: string }) => (
     <div data-slot="badge" data-variant={variant}>
       {children}
     </div>
@@ -26,10 +27,10 @@ vi.mock('@/components/ui/badge', () => ({
 }))
 
 vi.mock('@/components/ui/card', () => ({
-  Card: ({ children }: any) => <div data-slot="card">{children}</div>,
-  CardHeader: ({ children }: any) => <div data-slot="card-header">{children}</div>,
-  CardTitle: ({ children }: any) => <div data-slot="card-title">{children}</div>,
-  CardDescription: ({ children }: any) => <div data-slot="card-description">{children}</div>,
+  Card: ({ children }: ComponentProps<'div'>) => <div data-slot="card">{children}</div>,
+  CardHeader: ({ children }: ComponentProps<'div'>) => <div data-slot="card-header">{children}</div>,
+  CardTitle: ({ children }: ComponentProps<'div'>) => <div data-slot="card-title">{children}</div>,
+  CardDescription: ({ children }: ComponentProps<'div'>) => <div data-slot="card-description">{children}</div>,
 }))
 
 import LandingPage from '@/app/(marketing)/page'

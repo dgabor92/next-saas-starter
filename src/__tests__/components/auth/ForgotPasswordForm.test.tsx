@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type { ComponentProps } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm'
@@ -8,7 +9,7 @@ vi.mock('next-auth/react', () => ({
 }))
 
 vi.mock('next/link', () => ({
-  default: ({ children, href }: any) => <a href={href}>{children}</a>,
+  default: ({ children, href }: ComponentProps<'a'>) => <a href={href}>{children}</a>,
 }))
 
 import { signIn } from 'next-auth/react'
@@ -32,7 +33,7 @@ describe('ForgotPasswordForm', () => {
 
 
   it('calls signIn with valid email', async () => {
-    vi.mocked(signIn).mockResolvedValueOnce({ error: null, status: 200, ok: true, url: undefined })
+    vi.mocked(signIn).mockResolvedValueOnce({ error: undefined, code: undefined, status: 200, ok: true, url: null })
 
     const user = userEvent.setup()
     render(<ForgotPasswordForm />)
@@ -49,7 +50,7 @@ describe('ForgotPasswordForm', () => {
   })
 
   it('shows success message after sending link', async () => {
-    vi.mocked(signIn).mockResolvedValueOnce({ error: null, status: 200, ok: true, url: undefined })
+    vi.mocked(signIn).mockResolvedValueOnce({ error: undefined, code: undefined, status: 200, ok: true, url: null })
 
     const user = userEvent.setup()
     render(<ForgotPasswordForm />)
@@ -67,7 +68,7 @@ describe('ForgotPasswordForm', () => {
   })
 
   it('shows error when signIn fails', async () => {
-    vi.mocked(signIn).mockResolvedValueOnce({ error: 'SignInError', status: 401, ok: false, url: null })
+    vi.mocked(signIn).mockResolvedValueOnce({ error: 'SignInError', code: undefined, status: 401, ok: false, url: null })
 
     const user = userEvent.setup()
     render(<ForgotPasswordForm />)
@@ -84,7 +85,7 @@ describe('ForgotPasswordForm', () => {
   })
 
   it('tells the user to wait when rate limited', async () => {
-    vi.mocked(signIn).mockResolvedValueOnce({ error: 'RateLimit', status: 429 } as never)
+    vi.mocked(signIn).mockResolvedValueOnce({ error: 'RateLimit', code: undefined, status: 429, ok: false, url: null })
 
     const user = userEvent.setup()
     render(<ForgotPasswordForm />)
@@ -99,7 +100,7 @@ describe('ForgotPasswordForm', () => {
 
   it('disables submit button while sending', async () => {
     vi.mocked(signIn).mockImplementationOnce(
-      () => new Promise(resolve => setTimeout(() => resolve({ error: null, status: 200, ok: true, url: undefined }), 100))
+      () => new Promise(resolve => setTimeout(() => resolve({ error: undefined, code: undefined, status: 200, ok: true, url: null }), 100))
     )
 
     const user = userEvent.setup()
@@ -116,7 +117,7 @@ describe('ForgotPasswordForm', () => {
 
   it('shows button text "Sending..." while submitting', async () => {
     vi.mocked(signIn).mockImplementationOnce(
-      () => new Promise(resolve => setTimeout(() => resolve({ error: null, status: 200, ok: true, url: undefined }), 100))
+      () => new Promise(resolve => setTimeout(() => resolve({ error: undefined, code: undefined, status: 200, ok: true, url: null }), 100))
     )
 
     const user = userEvent.setup()

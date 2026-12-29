@@ -1,20 +1,20 @@
 import { describe, it, expect, vi } from 'vitest'
+import type { ComponentProps } from 'react'
 import { render, screen } from '@testing-library/react'
 import { Avatar, AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup, AvatarGroupCount } from '@/components/ui/avatar'
 
 vi.mock('@base-ui/react/avatar', () => {
-  const React = require('react')
   return {
     Avatar: {
-      Root: ({ children, className, ...props }: any) => (
+      Root: ({ children, className, ...props }: ComponentProps<'div'>) => (
         <div data-slot="avatar" className={className} {...props}>
           {children}
         </div>
       ),
-      Image: ({ children, className, ...props }: any) => (
+      Image: ({ className, ...props }: ComponentProps<'img'>) => (
         <img data-slot="avatar-image" className={className} {...props} alt="avatar" />
       ),
-      Fallback: ({ children, className, ...props }: any) => (
+      Fallback: ({ children, className, ...props }: ComponentProps<'div'>) => (
         <div data-slot="avatar-fallback" className={className} {...props}>
           {children}
         </div>
@@ -106,7 +106,7 @@ describe('AvatarFallback', () => {
 
 describe('AvatarBadge', () => {
   it('renders avatar badge', () => {
-    const { container } = render(
+    render(
       <Avatar>
         <AvatarBadge data-testid="badge" />
       </Avatar>
