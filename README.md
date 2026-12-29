@@ -117,6 +117,8 @@ src/
 
 ## Development
 
+Before pushing, `npm run verify` runs lint, type check, tests and build (Node 20+).
+
 ### Database Migrations
 
 After schema changes, create and run migrations:
@@ -215,6 +217,19 @@ A reverse proxy in front of the container is **required** in production, and it 
 4. Run: `pnpm start`
 5. Use a process manager (PM2, systemd) to keep it running
 6. Configure a reverse proxy (Nginx, Apache) in front
+
+### Email lookup index
+
+Run this once on every database, after the schema has been applied:
+
+```bash
+echo 'CREATE INDEX CONCURRENTLY IF NOT EXISTS "User_email_lower_idx" ON "User" (lower(btrim("email")));' \
+  | npx prisma db execute --schema prisma/schema.prisma --stdin
+```
+
+- Without it, sign-up and magic link requests for an unknown address scan the whole `User` table. That costs database time, and on a large table the response time can reveal whether an account exists.
+- Prisma cannot declare an expression index in `schema.prisma`; `prisma db push` leaves it in place.
+- `CONCURRENTLY` does not block writes. If it fails it leaves an invalid index behind: drop `User_email_lower_idx` before running it again.
 
 ### Auth rate limiting
 

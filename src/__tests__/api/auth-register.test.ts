@@ -11,7 +11,9 @@ vi.mock('@/lib/prisma', () => ({
   prisma: {
     user: {
       createMany: vi.fn(),
+      findUnique: async () => null,
     },
+    $queryRaw: async () => [],
   },
 }))
 

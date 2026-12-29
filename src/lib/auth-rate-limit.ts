@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getClientIp } from '@/lib/client-ip'
 import { consumeRateLimit, type RateLimitRule } from '@/lib/rate-limit'
+import { normalizeEmail } from '@/lib/user-email'
 
 const MINUTE = 60_000
 
@@ -32,8 +33,8 @@ function buildKey(action: Action, scope: 'ip' | 'email', value: string): string 
 }
 
 // Mirrors the Auth.js email normalizer, so spelling variants cannot reach the same mailbox
-function normalizeEmail(email: string): string {
-  const [local, domain = ''] = email.toLowerCase().trim().split('@')
+function toMailboxKey(email: string): string {
+  const [local, domain = ''] = normalizeEmail(email).split('@')
   return `${local}@${domain.split(',')[0]}`
 }
 
@@ -41,7 +42,7 @@ function normalizeEmail(email: string): string {
 // (a display name or padding would otherwise create a new key for the same mailbox)
 function toPlainEmail(email: string): string | null {
   if (email.split('@').length !== 2) return null
-  const normalized = normalizeEmail(email)
+  const normalized = toMailboxKey(email)
   return z.email().safeParse(normalized).success ? normalized : null
 }
 
@@ -52,7 +53,7 @@ export function checkIpLimit(action: Action, headers: Headers): Promise<number |
 export async function checkEmailLimit(action: Action, email: string): Promise<number | null> {
   const rule = AUTH_RATE_LIMITS[action].email
   if (!rule) return null
-  return consumeRateLimit(buildKey(action, 'email', normalizeEmail(email)), rule)
+  return consumeRateLimit(buildKey(action, 'email', toMailboxKey(email)), rule)
 }
 
 export function tooManyRequests(retryAfter: number, extra?: Record<string, string>) {

@@ -5,7 +5,12 @@ import { NextRequest } from 'next/server'
 const mocks = vi.hoisted(() => ({ consume: vi.fn(), createMany: vi.fn() }))
 
 vi.mock('@/lib/rate-limit', () => ({ consumeRateLimit: mocks.consume }))
-vi.mock('@/lib/prisma', () => ({ prisma: { user: { createMany: mocks.createMany } } }))
+vi.mock('@/lib/prisma', () => ({
+  prisma: {
+    $queryRaw: async () => [],
+    user: { createMany: mocks.createMany, findUnique: async () => null },
+  },
+}))
 
 import { POST } from '@/app/api/auth/register/route'
 
