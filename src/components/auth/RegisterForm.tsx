@@ -45,7 +45,12 @@ export function RegisterForm() {
       callbackUrl: '/dashboard',
     })
     if (signInRes?.error) {
-      setError('root', { message: 'Account created but failed to send sign-in link. Try signing in.' })
+      setError('root', {
+        message:
+          signInRes.status === 429
+            ? 'Account created, but too many sign-in requests. Try signing in later.'
+            : 'Account created but failed to send sign-in link. Try signing in.',
+      })
       return
     }
     setSent(true)

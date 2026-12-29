@@ -34,7 +34,12 @@ export function LoginForm() {
       callbackUrl: '/dashboard',
     })
     if (res?.error) {
-      setError('root', { message: 'Failed to send sign-in link. Please try again.' })
+      setError('root', {
+        message:
+          res.status === 429
+            ? 'Too many attempts. Please try again later.'
+            : 'Failed to send sign-in link. Please try again.',
+      })
       return
     }
     setSent(true)

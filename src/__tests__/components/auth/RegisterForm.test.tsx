@@ -143,6 +143,22 @@ describe('RegisterForm', () => {
     })
   })
 
+  it('tells the user to wait when the sign-in link is rate limited', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 }))
+    vi.mocked(signIn).mockResolvedValueOnce({ error: 'RateLimit', status: 429 } as never)
+
+    const user = userEvent.setup()
+    render(<RegisterForm />)
+
+    await user.type(screen.getByLabelText(/full name/i), 'John Doe')
+    await user.type(screen.getByLabelText(/email/i), 'john@example.com')
+    await user.click(screen.getByRole('button', { name: /create account/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/too many sign-in requests/i)).toBeInTheDocument()
+    })
+  })
+
   it('disables submit button while submitting', async () => {
     vi.mocked(fetch).mockImplementationOnce(
       () => new Promise(resolve => setTimeout(() => resolve(new Response(JSON.stringify({}), { status: 200 })), 100))

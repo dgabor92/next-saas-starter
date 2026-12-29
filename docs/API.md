@@ -329,7 +329,23 @@ curl -X POST http://localhost:3000/api/billing/checkout \
 
 ## Rate Limiting
 
-API endpoints are not currently rate-limited. Production deployments should implement rate limiting to prevent abuse.
+The authentication endpoints are rate-limited with fixed windows (up to twice the limit can pass around a window boundary). Other endpoints are not limited.
+
+| Endpoint | Per IP | Per email |
+|----------|--------|-----------|
+| `POST /api/auth/register` | 10 / hour | 5 / hour |
+| `POST /api/auth/signin/resend` (login, registration, forgot password) | 10 / 15 min | 5 / 15 min |
+| `GET`, `POST /api/auth/callback/resend` (magic link redemption) | 10 / 15 min | none |
+
+A blocked request gets `429 Too Many Requests` with a `Retry-After` header. The response is the same whether or not an account exists.
+
+**Keys.** `<action>:<ip|email>:<HMAC-SHA256>`, so the table stores no addresses. Emails are normalized like Auth.js does (lowercase, trimmed). IPv6 addresses are grouped by /64.
+
+**Client IP.** Taken from `X-Forwarded-For`, counting `TRUSTED_PROXY_COUNT` (default 1) entries from the right. Without a proxy that sets this header, a client can spoof it and evade the IP limits; the per-email limits still apply. If the proxy does not set it at all, all users may share one bucket.
+
+**Known trade-off.** Because of the per-email limit, someone can deliberately use up another address's quota and delay their sign-in link for one window. GitHub sign-in is not affected.
+
+**Storage.** The `RateLimit` table in the application database. If it is unreachable, a per-process in-memory counter takes over.
 
 ## Errors & Troubleshooting
 

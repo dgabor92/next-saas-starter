@@ -214,6 +214,12 @@ docker run -p 3000:3000 saas-starter
 5. Use a process manager (PM2, systemd) to keep it running
 6. Configure a reverse proxy (Nginx, Apache) in front
 
+### Auth rate limiting
+
+- Counters live in the `RateLimit` table: apply the schema (`npx prisma db push`, or your migration flow) when upgrading. Until then a weaker per-process in-memory limit is used.
+- IP limits are only reliable behind a proxy that sets `X-Forwarded-For` (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`). Set `TRUSTED_PROXY_COUNT` to the number of such proxies. Do not expose the app directly to the internet.
+- See [docs/API.md](./docs/API.md#rate-limiting) for the limits.
+
 ## Contributing
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on reporting issues, making pull requests, and development setup.

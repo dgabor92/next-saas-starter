@@ -83,6 +83,20 @@ describe('ForgotPasswordForm', () => {
     })
   })
 
+  it('tells the user to wait when rate limited', async () => {
+    vi.mocked(signIn).mockResolvedValueOnce({ error: 'RateLimit', status: 429 } as never)
+
+    const user = userEvent.setup()
+    render(<ForgotPasswordForm />)
+
+    await user.type(screen.getByLabelText(/email/i), 'user@example.com')
+    await user.click(screen.getByRole('button', { name: /send sign-in link/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/too many attempts/i)).toBeInTheDocument()
+    })
+  })
+
   it('disables submit button while sending', async () => {
     vi.mocked(signIn).mockImplementationOnce(
       () => new Promise(resolve => setTimeout(() => resolve({ error: null, status: 200, ok: true, url: undefined }), 100))

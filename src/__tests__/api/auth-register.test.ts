@@ -2,6 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { POST } from '@/app/api/auth/register/route'
 import { prisma } from '@/lib/prisma'
 
+vi.mock('@/lib/rate-limit', () => ({
+  consumeRateLimit: vi.fn().mockResolvedValue(null),
+}))
+
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     user: {
