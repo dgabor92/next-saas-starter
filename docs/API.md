@@ -337,7 +337,9 @@ The authentication endpoints are rate-limited with fixed windows (up to twice th
 | `POST /api/auth/signin/resend` (login, registration, forgot password) | 10 / 15 min | 5 / 15 min |
 | `GET`, `POST /api/auth/callback/resend` (magic link redemption) | 10 / 15 min | none |
 
-A blocked request gets `429 Too Many Requests` with a `Retry-After` header. The response is the same whether or not an account exists.
+A blocked request gets `429 Too Many Requests` with a `Retry-After` header; a `GET` on the magic link callback is redirected to `/api/auth/error?error=RateLimit` instead. The response is the same whether or not an account exists.
+
+`POST /api/auth/signin/resend` must carry exactly one `email` value holding a plain address (no display name); anything else gets `400 Bad Request`.
 
 **Keys.** `<action>:<ip|email>:<HMAC-SHA256>`, so the table stores no addresses. Emails are normalized like Auth.js does (lowercase, trimmed). IPv6 addresses are grouped by /64.
 

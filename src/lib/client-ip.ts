@@ -2,6 +2,8 @@ import { isIPv4, isIPv6 } from 'node:net'
 
 const UNKNOWN_IP = 'unknown'
 
+let warnedUnknown = false
+
 /**
  * Client IP from X-Forwarded-For. Each trusted proxy appends one entry, so the client is the
  * N-th entry from the right (N = TRUSTED_PROXY_COUNT, default 1). Everything left of it is
@@ -17,7 +19,18 @@ export function getClientIp(headers: Headers): string {
   const entries = headers.get('x-forwarded-for')?.split(',') ?? []
   const candidate = entries[entries.length - hops]?.trim()
 
-  return candidate ? normalizeIp(candidate) : UNKNOWN_IP
+  const ip = candidate ? normalizeIp(candidate) : UNKNOWN_IP
+
+  // Once per process: enough to surface a proxy misconfiguration without flooding the log
+  if (ip === UNKNOWN_IP && !warnedUnknown) {
+    warnedUnknown = true
+    console.warn(
+      'Rate limit: client IP unknown, such requests share one limit. ' +
+        'Check the reverse proxy and TRUSTED_PROXY_COUNT.',
+    )
+  }
+
+  return ip
 }
 
 function normalizeIp(value: string): string {

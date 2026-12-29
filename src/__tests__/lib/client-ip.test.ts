@@ -29,6 +29,20 @@ describe('getClientIp', () => {
     expect(ip('not-an-ip')).toBe('unknown')
   })
 
+  it('warns once when the address cannot be determined', async () => {
+    vi.resetModules()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const fresh = await import('@/lib/client-ip')
+
+    fresh.getClientIp(new Headers({ 'x-forwarded-for': '203.0.113.7' }))
+    expect(warn).not.toHaveBeenCalled()
+
+    fresh.getClientIp(new Headers())
+    fresh.getClientIp(new Headers())
+    expect(warn).toHaveBeenCalledTimes(1)
+    warn.mockRestore()
+  })
+
   it('strips source ports', () => {
     expect(ip('203.0.113.7:51234')).toBe('203.0.113.7')
     expect(ip('[2001:db8::1]:443')).toBe('2001:db8:0:0::/64')

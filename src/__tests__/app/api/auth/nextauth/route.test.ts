@@ -74,9 +74,9 @@ describe('auth route rate limiting', () => {
   })
 
   it.each([
-    ['GET', GET],
-    ['POST', POST],
-  ])('limits magic link redemption by IP on %s', async (method, handler) => {
+    ['GET', GET, 302],
+    ['POST', POST, 429],
+  ] as const)('limits magic link redemption by IP on %s', async (method, handler, blocked) => {
     const call = () =>
       handler(
         new NextRequest(`${origin}/api/auth/callback/resend?token=x&email=a%40example.com`, {
@@ -86,7 +86,8 @@ describe('auth route rate limiting', () => {
       )
 
     for (let i = 0; i < 10; i++) expect((await call()).status).toBe(200)
-    expect((await call()).status).toBe(429)
+    expect((await call()).status).toBe(blocked)
+    expect(mocks[method === 'GET' ? 'get' : 'post']).toHaveBeenCalledTimes(10)
   })
 
   it('leaves other auth routes alone', async () => {
