@@ -9,7 +9,7 @@ vi.mock('@/lib/rate-limit', () => ({
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     user: {
-      upsert: vi.fn(),
+      createMany: vi.fn(),
     },
   },
 }))
@@ -28,26 +28,17 @@ describe('POST /api/auth/register', () => {
       }),
     })
 
-    vi.mocked(prisma.user.upsert).mockResolvedValueOnce({
-      id: '1',
-      name: 'John Doe',
-      email: 'john@example.com',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    })
+    vi.mocked(prisma.user.createMany).mockResolvedValueOnce({ count: 1 })
 
     const response = await POST(mockRequest as any)
     const data = await response.json()
 
     expect(response.status).toBe(200)
     expect(data).toEqual({ ok: true })
-    expect(prisma.user.upsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { email: 'john@example.com' },
-        create: { name: 'John Doe', email: 'john@example.com' },
-        update: { name: 'John Doe' },
-      }),
-    )
+    expect(prisma.user.createMany).toHaveBeenCalledWith({
+      data: [{ name: 'John Doe', email: 'john@example.com' }],
+      skipDuplicates: true,
+    })
   })
 
   it('returns 400 on invalid email', async () => {
@@ -64,7 +55,7 @@ describe('POST /api/auth/register', () => {
 
     expect(response.status).toBe(400)
     expect(data).toEqual({ error: 'Invalid input' })
-    expect(prisma.user.upsert).not.toHaveBeenCalled()
+    expect(prisma.user.createMany).not.toHaveBeenCalled()
   })
 
   it('returns 400 on missing name', async () => {
@@ -114,7 +105,7 @@ describe('POST /api/auth/register', () => {
     expect(data).toEqual({ error: 'Invalid input' })
   })
 
-  it('updates existing user', async () => {
+  it('answers the same for an existing user', async () => {
     const mockRequest = new Request('http://localhost:3000/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
@@ -123,19 +114,13 @@ describe('POST /api/auth/register', () => {
       }),
     })
 
-    vi.mocked(prisma.user.upsert).mockResolvedValueOnce({
-      id: '2',
-      name: 'Jane Doe',
-      email: 'jane@example.com',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    })
+    vi.mocked(prisma.user.createMany).mockResolvedValueOnce({ count: 0 })
 
     const response = await POST(mockRequest as any)
     const data = await response.json()
 
     expect(response.status).toBe(200)
     expect(data).toEqual({ ok: true })
-    expect(prisma.user.upsert).toHaveBeenCalled()
+    expect(prisma.user.createMany).toHaveBeenCalled()
   })
 })

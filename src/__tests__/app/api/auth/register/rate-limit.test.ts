@@ -2,10 +2,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
-const mocks = vi.hoisted(() => ({ consume: vi.fn(), upsert: vi.fn() }))
+const mocks = vi.hoisted(() => ({ consume: vi.fn(), createMany: vi.fn() }))
 
 vi.mock('@/lib/rate-limit', () => ({ consumeRateLimit: mocks.consume }))
-vi.mock('@/lib/prisma', () => ({ prisma: { user: { upsert: mocks.upsert } } }))
+vi.mock('@/lib/prisma', () => ({ prisma: { user: { createMany: mocks.createMany } } }))
 
 import { POST } from '@/app/api/auth/register/route'
 
@@ -26,14 +26,14 @@ describe('register rate limiting', () => {
 
     expect(res.status).toBe(429)
     expect(res.headers.get('Retry-After')).toBe('120')
-    expect(mocks.upsert).not.toHaveBeenCalled()
+    expect(mocks.createMany).not.toHaveBeenCalled()
   })
 
   it('blocks by email', async () => {
     mocks.consume.mockResolvedValueOnce(null).mockResolvedValueOnce(60)
 
     expect((await register(valid)).status).toBe(429)
-    expect(mocks.upsert).not.toHaveBeenCalled()
+    expect(mocks.createMany).not.toHaveBeenCalled()
   })
 
   it('never puts the email or IP into the storage key', async () => {

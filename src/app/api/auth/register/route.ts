@@ -24,11 +24,8 @@ export async function POST(req: NextRequest) {
   const emailRetryAfter = await checkEmailLimit('register', email)
   if (emailRetryAfter !== null) return tooManyRequests(emailRetryAfter)
 
-  await prisma.user.upsert({
-    where: { email },
-    create: { name, email },
-    update: { name },
-  })
+  // The request is unauthenticated, so an existing account must never be modified
+  await prisma.user.createMany({ data: [{ name, email }], skipDuplicates: true })
 
   return NextResponse.json({ ok: true })
 }
