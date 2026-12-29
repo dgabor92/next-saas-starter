@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { LoginForm } from '@/components/auth/LoginForm'
 
@@ -34,7 +34,7 @@ describe('LoginForm', () => {
   })
 
   it('calls signIn with valid email', async () => {
-    vi.mocked(signIn).mockResolvedValueOnce({ error: null, status: 200, ok: true, url: '/dashboard' })
+    vi.mocked(signIn).mockResolvedValueOnce({ error: undefined, code: undefined, status: 200, ok: true, url: '/dashboard' })
 
     const user = userEvent.setup()
     render(<LoginForm />)
@@ -55,7 +55,7 @@ describe('LoginForm', () => {
   })
 
   it('shows success message on successful sign-in', async () => {
-    vi.mocked(signIn).mockResolvedValueOnce({ error: null, status: 200, ok: true, url: '/dashboard' })
+    vi.mocked(signIn).mockResolvedValueOnce({ error: undefined, code: undefined, status: 200, ok: true, url: '/dashboard' })
 
     const user = userEvent.setup()
     render(<LoginForm />)
@@ -72,7 +72,7 @@ describe('LoginForm', () => {
   })
 
   it('shows error message on failed sign-in', async () => {
-    vi.mocked(signIn).mockResolvedValueOnce({ error: 'SignInError', status: 401, ok: false, url: null })
+    vi.mocked(signIn).mockResolvedValueOnce({ error: 'SignInError', code: undefined, status: 401, ok: false, url: null })
 
     const user = userEvent.setup()
     render(<LoginForm />)
@@ -88,8 +88,22 @@ describe('LoginForm', () => {
     })
   })
 
+  it('tells the user to wait when rate limited', async () => {
+    vi.mocked(signIn).mockResolvedValueOnce({ error: 'RateLimit', code: undefined, status: 429, ok: false, url: null })
+
+    const user = userEvent.setup()
+    render(<LoginForm />)
+
+    await user.type(screen.getByLabelText(/email/i), 'user@example.com')
+    await user.click(screen.getByRole('button', { name: /send sign-in link/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/too many attempts/i)).toBeInTheDocument()
+    })
+  })
+
   it('calls signIn with github when GitHub button clicked', async () => {
-    vi.mocked(signIn).mockResolvedValue({ error: null, status: 200, ok: true, url: '/dashboard' } as any)
+    vi.mocked(signIn).mockResolvedValue({ error: undefined, code: undefined, status: 200, ok: true, url: '/dashboard' })
     const user = userEvent.setup()
     render(<LoginForm />)
 
@@ -101,7 +115,7 @@ describe('LoginForm', () => {
 
   it('disables submit button while submitting', async () => {
     vi.mocked(signIn).mockImplementationOnce(
-      () => new Promise(resolve => setTimeout(() => resolve({ error: null, status: 200, ok: true, url: '/dashboard' }), 100))
+      () => new Promise(resolve => setTimeout(() => resolve({ error: undefined, code: undefined, status: 200, ok: true, url: '/dashboard' }), 100))
     )
 
     const user = userEvent.setup()

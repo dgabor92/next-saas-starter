@@ -91,3 +91,12 @@ model Plan {
   stripePriceId    String?
   features         Json     @default("[]")
 }
+
+// Fixed-window counters for auth rate limiting; keys are HMAC hashes
+model RateLimit {
+  key     String @id
+  count   Int
+  resetAt BigInt // epoch milliseconds, so raw queries are independent of DB timezones
+
+  @@index([resetAt])
+}

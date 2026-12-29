@@ -30,7 +30,12 @@ export function ForgotPasswordForm() {
   async function onSubmit(data: Values) {
     const res = await signIn('resend', { email: data.email, redirect: false })
     if (res?.error) {
-      setError('root', { message: 'Failed to send link. Please try again.' })
+      setError('root', {
+        message:
+          res.status === 429
+            ? 'Too many attempts. Please try again later.'
+            : 'Failed to send link. Please try again.',
+      })
       return
     }
     setSent(true)

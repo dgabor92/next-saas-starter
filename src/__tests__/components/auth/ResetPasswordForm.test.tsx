@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
+import type { ComponentProps } from 'react'
 import { render, screen } from '@testing-library/react'
 import { ResetPasswordForm } from '@/components/auth/ResetPasswordForm'
 
 vi.mock('next/link', () => ({
-  default: ({ children, href }: any) => <a href={href}>{children}</a>,
+  default: ({ children, href }: ComponentProps<'a'>) => <a href={href}>{children}</a>,
 }))
 
 vi.mock('lucide-react', () => ({

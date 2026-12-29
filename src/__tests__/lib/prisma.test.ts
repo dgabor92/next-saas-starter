@@ -2,23 +2,22 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 // Test the singleton pattern
 describe('prisma singleton', () => {
-  let originalNodeEnv: string | undefined
-  let originalGlobalPrisma: any
+  const globalForPrisma = globalThis as unknown as { prisma?: unknown }
+  let originalGlobalPrisma: unknown
 
   beforeEach(() => {
-    originalNodeEnv = process.env.NODE_ENV
-    originalGlobalPrisma = (globalThis as any).prisma
+    originalGlobalPrisma = globalForPrisma.prisma
     // Clear the global prisma before each test
-    delete (globalThis as any).prisma
+    delete globalForPrisma.prisma
   })
 
   afterEach(() => {
     // Restore original state
-    process.env.NODE_ENV = originalNodeEnv
+    vi.unstubAllEnvs()
     if (originalGlobalPrisma) {
-      (globalThis as any).prisma = originalGlobalPrisma
+      globalForPrisma.prisma = originalGlobalPrisma
     } else {
-      delete (globalThis as any).prisma
+      delete globalForPrisma.prisma
     }
   })
 
@@ -26,7 +25,7 @@ describe('prisma singleton', () => {
     // Clear the require cache to force a re-import
     vi.resetModules()
 
-    process.env.NODE_ENV = 'development'
+    vi.stubEnv('NODE_ENV', 'development')
     const { prisma } = await import('@/lib/prisma')
 
     expect(prisma).toBeDefined()
@@ -35,10 +34,10 @@ describe('prisma singleton', () => {
 
   it('reuses existing PrismaClient instance if already in global', async () => {
     const mockPrismaClient = { $connect: vi.fn() }
-    ;(globalThis as any).prisma = mockPrismaClient
+    globalForPrisma.prisma = mockPrismaClient
 
     vi.resetModules()
-    process.env.NODE_ENV = 'development'
+    vi.stubEnv('NODE_ENV', 'development')
 
     const { prisma } = await import('@/lib/prisma')
 
@@ -47,19 +46,19 @@ describe('prisma singleton', () => {
 
   it('stores PrismaClient in global during non-production', async () => {
     vi.resetModules()
-    process.env.NODE_ENV = 'development'
+    vi.stubEnv('NODE_ENV', 'development')
 
     const { prisma } = await import('@/lib/prisma')
 
-    expect((globalThis as any).prisma).toBeDefined()
-    expect((globalThis as any).prisma).toBe(prisma)
+    expect(globalForPrisma.prisma).toBeDefined()
+    expect(globalForPrisma.prisma).toBe(prisma)
   })
 
   it('does not store PrismaClient in global during production', async () => {
     vi.resetModules()
-    process.env.NODE_ENV = 'production'
+    vi.stubEnv('NODE_ENV', 'production')
 
-    delete (globalThis as any).prisma
+    delete globalForPrisma.prisma
 
     const { prisma } = await import('@/lib/prisma')
 

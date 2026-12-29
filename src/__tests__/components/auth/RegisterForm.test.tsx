@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type { ComponentProps } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RegisterForm } from '@/components/auth/RegisterForm'
@@ -8,7 +9,7 @@ vi.mock('next-auth/react', () => ({
 }))
 
 vi.mock('next/link', () => ({
-  default: ({ children, href }: any) => <a href={href}>{children}</a>,
+  default: ({ children, href }: ComponentProps<'a'>) => <a href={href}>{children}</a>,
 }))
 
 import { signIn } from 'next-auth/react'
@@ -56,7 +57,7 @@ describe('RegisterForm', () => {
 
   it('submits form with valid data', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 }))
-    vi.mocked(signIn).mockResolvedValueOnce({ error: null, status: 200, ok: true, url: '/dashboard' })
+    vi.mocked(signIn).mockResolvedValueOnce({ error: undefined, code: undefined, status: 200, ok: true, url: '/dashboard' })
 
     const user = userEvent.setup()
     render(<RegisterForm />)
@@ -81,7 +82,7 @@ describe('RegisterForm', () => {
 
   it('shows success message after successful registration', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 }))
-    vi.mocked(signIn).mockResolvedValueOnce({ error: null, status: 200, ok: true, url: '/dashboard' })
+    vi.mocked(signIn).mockResolvedValueOnce({ error: undefined, code: undefined, status: 200, ok: true, url: '/dashboard' })
 
     const user = userEvent.setup()
     render(<RegisterForm />)
@@ -124,7 +125,7 @@ describe('RegisterForm', () => {
 
   it('shows error when signIn fails', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 }))
-    vi.mocked(signIn).mockResolvedValueOnce({ error: 'SignInError', status: 401, ok: false, url: null })
+    vi.mocked(signIn).mockResolvedValueOnce({ error: 'SignInError', code: undefined, status: 401, ok: false, url: null })
 
     const user = userEvent.setup()
     render(<RegisterForm />)
@@ -143,12 +144,28 @@ describe('RegisterForm', () => {
     })
   })
 
+  it('tells the user to wait when the sign-in link is rate limited', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 }))
+    vi.mocked(signIn).mockResolvedValueOnce({ error: 'RateLimit', code: undefined, status: 429, ok: false, url: null })
+
+    const user = userEvent.setup()
+    render(<RegisterForm />)
+
+    await user.type(screen.getByLabelText(/full name/i), 'John Doe')
+    await user.type(screen.getByLabelText(/email/i), 'john@example.com')
+    await user.click(screen.getByRole('button', { name: /create account/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/too many sign-in requests/i)).toBeInTheDocument()
+    })
+  })
+
   it('disables submit button while submitting', async () => {
     vi.mocked(fetch).mockImplementationOnce(
       () => new Promise(resolve => setTimeout(() => resolve(new Response(JSON.stringify({}), { status: 200 })), 100))
     )
     vi.mocked(signIn).mockImplementationOnce(
-      () => new Promise(resolve => setTimeout(() => resolve({ error: null, status: 200, ok: true, url: '/dashboard' }), 100))
+      () => new Promise(resolve => setTimeout(() => resolve({ error: undefined, code: undefined, status: 200, ok: true, url: '/dashboard' }), 100))
     )
 
     const user = userEvent.setup()

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type { ComponentProps } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -17,7 +18,7 @@ vi.mock('lucide-react', () => ({
 }))
 
 vi.mock('@/components/ui/button', () => ({
-  Button: ({ children, onClick, type, variant, ...props }: any) => (
+  Button: ({ children, onClick, type, variant, ...props }: ComponentProps<'button'> & { variant?: string }) => (
     <button {...props} type={type} onClick={onClick} data-variant={variant}>
       {children}
     </button>
@@ -25,15 +26,15 @@ vi.mock('@/components/ui/button', () => ({
 }))
 
 vi.mock('@/components/ui/input', () => ({
-  Input: (props: any) => <input {...props} />,
+  Input: (props: ComponentProps<'input'>) => <input {...props} />,
 }))
 
 vi.mock('@/components/ui/label', () => ({
-  Label: ({ children, htmlFor }: any) => <label htmlFor={htmlFor}>{children}</label>,
+  Label: ({ children, htmlFor }: ComponentProps<'label'>) => <label htmlFor={htmlFor}>{children}</label>,
 }))
 
 vi.mock('@/lib/utils', () => ({
-  cn: (...classes: any[]) => classes.filter(Boolean).join(' '),
+  cn: (...classes: unknown[]) => classes.filter(Boolean).join(' '),
 }))
 
 import OnboardingPage from '@/app/onboarding/page'

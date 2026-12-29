@@ -202,8 +202,10 @@ A `Dockerfile` is included:
 
 ```bash
 docker build -t saas-starter .
-docker run -p 3000:3000 saas-starter
+docker run -p 127.0.0.1:3000:3000 saas-starter
 ```
+
+A reverse proxy in front of the container is **required** in production, and it must set `X-Forwarded-For` (see [Auth rate limiting](#auth-rate-limiting)). Do not publish the port to the internet: clients could then forge the header and evade the IP limits.
 
 ### Manual (VPS/Cloud)
 
@@ -213,6 +215,12 @@ docker run -p 3000:3000 saas-starter
 4. Run: `pnpm start`
 5. Use a process manager (PM2, systemd) to keep it running
 6. Configure a reverse proxy (Nginx, Apache) in front
+
+### Auth rate limiting
+
+- Counters live in the `RateLimit` table: apply the schema (`npx prisma db push`, or your migration flow) when upgrading. Until then a weaker per-process in-memory limit is used.
+- IP limits are only reliable behind a proxy that sets `X-Forwarded-For` (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`). Set `TRUSTED_PROXY_COUNT` to the number of such proxies. Do not expose the app directly to the internet. A `client IP unknown` warning in the log means this is misconfigured.
+- See [docs/API.md](./docs/API.md#rate-limiting) for the limits.
 
 ## Contributing
 

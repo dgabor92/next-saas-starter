@@ -1,62 +1,63 @@
 import { describe, it, expect, vi } from 'vitest'
+import type { ComponentProps, ReactNode } from 'react'
 import { render, screen } from '@testing-library/react'
 
 // Mock Base UI packages
 vi.mock('@base-ui/react/dialog', () => ({
   Dialog: {
-    Root: ({ children, ...props }: any) => <div data-testid="dialog-root" {...props}>{children}</div>,
-    Trigger: ({ children, ...props }: any) => <button data-testid="dialog-trigger" {...props}>{children}</button>,
-    Portal: ({ children, ...props }: any) => <div data-testid="dialog-portal" {...props}>{children}</div>,
-    Close: ({ children, render: renderFn, ...props }: any) => {
+    Root: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="dialog-root" {...props}>{children}</div>,
+    Trigger: ({ children, ...props }: ComponentProps<'button'>) => <button data-testid="dialog-trigger" {...props}>{children}</button>,
+    Portal: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="dialog-portal" {...props}>{children}</div>,
+    Close: ({ children, render: renderFn, ...props }: ComponentProps<'button'> & { render?: ReactNode }) => {
       if (renderFn) return renderFn
       return <button data-testid="dialog-close" {...props}>{children}</button>
     },
-    Backdrop: ({ children, ...props }: any) => <div data-testid="dialog-backdrop" {...props}>{children}</div>,
-    Popup: ({ children, ...props }: any) => <div data-testid="dialog-popup" {...props}>{children}</div>,
-    Title: ({ children, ...props }: any) => <h2 data-testid="dialog-title" {...props}>{children}</h2>,
-    Description: ({ children, ...props }: any) => <p data-testid="dialog-description" {...props}>{children}</p>,
+    Backdrop: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="dialog-backdrop" {...props}>{children}</div>,
+    Popup: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="dialog-popup" {...props}>{children}</div>,
+    Title: ({ children, ...props }: ComponentProps<'h2'>) => <h2 data-testid="dialog-title" {...props}>{children}</h2>,
+    Description: ({ children, ...props }: ComponentProps<'p'>) => <p data-testid="dialog-description" {...props}>{children}</p>,
   },
 }))
 
 vi.mock('@base-ui/react/tabs', () => ({
   Tabs: {
-    Root: ({ children, ...props }: any) => <div data-testid="tabs-root" {...props}>{children}</div>,
-    List: ({ children, ...props }: any) => <div data-testid="tabs-list" {...props}>{children}</div>,
-    Tab: ({ children, ...props }: any) => <button data-testid="tabs-tab" {...props}>{children}</button>,
-    Panel: ({ children, ...props }: any) => <div data-testid="tabs-panel" {...props}>{children}</div>,
+    Root: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="tabs-root" {...props}>{children}</div>,
+    List: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="tabs-list" {...props}>{children}</div>,
+    Tab: ({ children, ...props }: ComponentProps<'button'>) => <button data-testid="tabs-tab" {...props}>{children}</button>,
+    Panel: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="tabs-panel" {...props}>{children}</div>,
   },
 }))
 
 vi.mock('@base-ui/react/tooltip', () => ({
   Tooltip: {
-    Provider: ({ children, ...props }: any) => <div data-testid="tooltip-provider" {...props}>{children}</div>,
-    Root: ({ children, ...props }: any) => <div data-testid="tooltip-root" {...props}>{children}</div>,
-    Trigger: ({ children, ...props }: any) => <button data-testid="tooltip-trigger" {...props}>{children}</button>,
-    Portal: ({ children, ...props }: any) => <div data-testid="tooltip-portal" {...props}>{children}</div>,
-    Positioner: ({ children, ...props }: any) => <div data-testid="tooltip-positioner" {...props}>{children}</div>,
-    Popup: ({ children, ...props }: any) => <div data-testid="tooltip-popup" {...props}>{children}</div>,
-    Arrow: (props: any) => <div data-testid="tooltip-arrow" {...props} />,
+    Provider: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="tooltip-provider" {...props}>{children}</div>,
+    Root: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="tooltip-root" {...props}>{children}</div>,
+    Trigger: ({ children, ...props }: ComponentProps<'button'>) => <button data-testid="tooltip-trigger" {...props}>{children}</button>,
+    Portal: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="tooltip-portal" {...props}>{children}</div>,
+    Positioner: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="tooltip-positioner" {...props}>{children}</div>,
+    Popup: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="tooltip-popup" {...props}>{children}</div>,
+    Arrow: (props: ComponentProps<'div'>) => <div data-testid="tooltip-arrow" {...props} />,
   },
 }))
 
 vi.mock('@base-ui/react/menu', () => ({
   Menu: {
-    Root: ({ children, ...props }: any) => <div data-testid="menu-root" {...props}>{children}</div>,
-    Trigger: ({ children, ...props }: any) => <button data-testid="menu-trigger" {...props}>{children}</button>,
-    Portal: ({ children, ...props }: any) => <div data-testid="menu-portal" {...props}>{children}</div>,
-    Positioner: ({ children, ...props }: any) => <div data-testid="menu-positioner" {...props}>{children}</div>,
-    Popup: ({ children, ...props }: any) => <div data-testid="menu-popup" {...props}>{children}</div>,
-    Group: ({ children, ...props }: any) => <div data-testid="menu-group" {...props}>{children}</div>,
-    GroupLabel: ({ children, ...props }: any) => <label data-testid="menu-group-label" {...props}>{children}</label>,
-    Item: ({ children, ...props }: any) => <button data-testid="menu-item" {...props}>{children}</button>,
-    SubmenuRoot: ({ children, ...props }: any) => <div data-testid="menu-submenu-root" {...props}>{children}</div>,
-    SubmenuTrigger: ({ children, ...props }: any) => <button data-testid="menu-submenu-trigger" {...props}>{children}</button>,
-    Separator: (props: any) => <hr data-testid="menu-separator" {...props} />,
-    CheckboxItem: ({ children, ...props }: any) => <button data-testid="menu-checkbox-item" {...props}>{children}</button>,
-    CheckboxItemIndicator: ({ children, ...props }: any) => <span data-testid="menu-checkbox-indicator" {...props}>{children}</span>,
-    RadioGroup: ({ children, ...props }: any) => <div data-testid="menu-radio-group" {...props}>{children}</div>,
-    RadioItem: ({ children, ...props }: any) => <button data-testid="menu-radio-item" {...props}>{children}</button>,
-    RadioItemIndicator: ({ children, ...props }: any) => <span data-testid="menu-radio-indicator" {...props}>{children}</span>,
+    Root: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="menu-root" {...props}>{children}</div>,
+    Trigger: ({ children, ...props }: ComponentProps<'button'>) => <button data-testid="menu-trigger" {...props}>{children}</button>,
+    Portal: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="menu-portal" {...props}>{children}</div>,
+    Positioner: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="menu-positioner" {...props}>{children}</div>,
+    Popup: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="menu-popup" {...props}>{children}</div>,
+    Group: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="menu-group" {...props}>{children}</div>,
+    GroupLabel: ({ children, ...props }: ComponentProps<'label'>) => <label data-testid="menu-group-label" {...props}>{children}</label>,
+    Item: ({ children, ...props }: ComponentProps<'button'>) => <button data-testid="menu-item" {...props}>{children}</button>,
+    SubmenuRoot: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="menu-submenu-root" {...props}>{children}</div>,
+    SubmenuTrigger: ({ children, ...props }: ComponentProps<'button'>) => <button data-testid="menu-submenu-trigger" {...props}>{children}</button>,
+    Separator: (props: ComponentProps<'hr'>) => <hr data-testid="menu-separator" {...props} />,
+    CheckboxItem: ({ children, ...props }: ComponentProps<'button'>) => <button data-testid="menu-checkbox-item" {...props}>{children}</button>,
+    CheckboxItemIndicator: ({ children, ...props }: ComponentProps<'span'>) => <span data-testid="menu-checkbox-indicator" {...props}>{children}</span>,
+    RadioGroup: ({ children, ...props }: ComponentProps<'div'>) => <div data-testid="menu-radio-group" {...props}>{children}</div>,
+    RadioItem: ({ children, ...props }: ComponentProps<'button'>) => <button data-testid="menu-radio-item" {...props}>{children}</button>,
+    RadioItemIndicator: ({ children, ...props }: ComponentProps<'span'>) => <span data-testid="menu-radio-indicator" {...props}>{children}</span>,
   },
 }))
 
@@ -67,7 +68,7 @@ vi.mock('lucide-react', () => ({
 }))
 
 vi.mock('@/lib/utils', () => ({
-  cn: (...classes: any[]) => classes.filter(Boolean).join(' '),
+  cn: (...classes: unknown[]) => classes.filter(Boolean).join(' '),
 }))
 
 import {
@@ -269,8 +270,8 @@ describe('Tabs Wrapper', () => {
     render(
       <Tabs>
         <TabsList>
-          <TabsTrigger>Tab 1</TabsTrigger>
-          <TabsTrigger>Tab 2</TabsTrigger>
+          <TabsTrigger value="tab1">Tab 1</TabsTrigger>
+          <TabsTrigger value="tab2">Tab 2</TabsTrigger>
         </TabsList>
       </Tabs>
     )
@@ -283,10 +284,10 @@ describe('Tabs Wrapper', () => {
     render(
       <Tabs>
         <TabsList>
-          <TabsTrigger>Tab 1</TabsTrigger>
+          <TabsTrigger value="tab1">Tab 1</TabsTrigger>
         </TabsList>
-        <TabsContent>Content 1</TabsContent>
-        <TabsContent>Content 2</TabsContent>
+        <TabsContent value="tab1">Content 1</TabsContent>
+        <TabsContent value="tab2">Content 2</TabsContent>
       </Tabs>
     )
 
