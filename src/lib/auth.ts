@@ -1,12 +1,12 @@
 import NextAuth from 'next-auth'
-import { PrismaAdapter } from '@auth/prisma-adapter'
 import Resend from 'next-auth/providers/resend'
 import { prisma } from '@/lib/prisma'
+import { createAuthAdapter } from '@/lib/auth-adapter'
 import { authConfig } from '@/lib/auth.config'
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
-  adapter: PrismaAdapter(prisma),
+  adapter: createAuthAdapter(prisma),
   providers: [
     ...authConfig.providers,
     Resend({

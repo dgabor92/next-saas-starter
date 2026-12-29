@@ -11,7 +11,10 @@ const users = vi.hoisted(() => new Map<string, string>())
 
 vi.mock('@/lib/prisma', () => ({
   prisma: {
+    $queryRaw: async () => [],
     user: {
+      findUnique: async ({ where }: { where: { email: string } }) =>
+        users.has(where.email) ? { email: where.email, name: users.get(where.email) } : null,
       createMany: vi.fn(
         async ({ data }: { data: { name: string; email: string }[]; skipDuplicates: boolean }) => {
           const fresh = data.filter(({ email }) => !users.has(email))

@@ -10,6 +10,8 @@ export default defineConfig({
     globals: true,
     include: ['src/__tests__/**/*.{test,spec}.{ts,tsx}'],
     exclude: ['node_modules', '.next', 'e2e'],
+    // next-auth imports `next/server` without an extension, which only Vite can resolve
+    server: { deps: { inline: ['next-auth'] } },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
